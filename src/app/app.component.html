@@ -1,0 +1,344 @@
+<ion-app>
+  <ion-split-pane contentId="main-content" when="lg">
+    <!-- Main Menu -->
+    <ion-menu
+      contentId="main-content"
+      type="overlay"
+      side="start"
+      swipeGesture="true"
+      [disabled]="!isAuth"
+      [class.collapsed]="isSidebarCollapsed"
+      [class.expanded]="isSidebarExpanded()"
+      (mouseenter)="onSidebarMouseEnter()"
+      (mouseleave)="onSidebarMouseLeave()">
+      
+      <ion-content>
+        <div class="menu-container">
+       
+          
+          <!-- Navigation Menu -->
+          <div class="navigation-menu">
+   <!-- Logo Section -->
+   <div class="logo-section" [class.collapsed]="isSidebarCollapsed" [class.expanded]="isSidebarExpanded()">
+    <div class="logo-container">
+      <img src="assets/imgs/logo.png" alt="Logo" class="sidebar-logo">
+    </div>
+    <h1 class="app-title">{{ 'MENU.APP_TITLE' | translate }}</h1>
+  </div>
+  
+  <!-- Toggle Button -->
+  <div class="sidebar-toggle" (click)="toggleSidebar()">
+    <ion-icon 
+      [name]="isSidebarCollapsed ? 'chevron-forward-outline' : 'chevron-back-outline'"
+      class="toggle-icon">
+    </ion-icon>
+  </div>
+  
+  <!-- Header Section -->
+  <div class="menu-header" [class.collapsed]="isSidebarCollapsed" [class.expanded]="isSidebarExpanded()">
+    <ion-label>{{getSelectedEndpointName()}} - <ion-text> <strong> V{{appVersion}} </strong></ion-text></ion-label>
+  </div>
+  
+  <!-- User Profile Section -->
+  <div class="user-profile" [class.collapsed]="isSidebarCollapsed" [class.expanded]="isSidebarExpanded()">
+    <div class="user-info-container">
+      <div class="user-avatar">
+        <ion-icon name="person-circle"></ion-icon>
+      </div>
+      <div class="user-details">
+        <h2>{{USER_INFO.full_name}}</h2> 
+      </div>
+
+      <!-- Three dots button for popover -->
+      <ion-button (click)="presentUserPopover($event)" fill="clear" class="user-actions-button">
+        <ion-icon name="ellipsis-vertical"></ion-icon>
+      </ion-button>
+    </div> 
+  </div>
+
+            <!-- Dashboard -->
+            <div class="menu-item" [routerLink]="['analytics-dashboard']" routerLinkActive="selected">
+              <div class="menu-item-content">
+                <ion-icon name="home"></ion-icon>
+                <span>{{ 'MENU.DASHBOARD' | translate }}</span>
+              </div>
+            </div>
+
+            <!-- Sales Section -->
+            <div class="menu-section">
+              <div class="section-header">
+                <ion-icon name="basket"></ion-icon>
+                <span>{{ 'MENU.SALES_SECTION' | translate }}</span>
+              </div>
+
+              <div  class="menu-item"   [routerLink]="['folder/sales']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="receipt"></ion-icon>
+                  <span>{{ 'MENU.SALES_INVOICE' | translate }}</span>
+                </div>
+              </div>
+
+
+
+              <div  class="menu-item" [routerLink]="['folder/sales-record']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>{{ 'MENU.SALES_RECORD' | translate }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Purchases Section -->
+            <div class="menu-section">
+              <div class="section-header">
+                <ion-icon name="bag-remove"></ion-icon>
+                <span>{{ 'MENU.PURCHASE_SECTION' | translate }}</span>
+              </div>
+              <div class="menu-item"   [routerLink]="['folder/purchase']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="cart"></ion-icon>
+                  <span>{{ 'MENU.PURCHASE_INVOICE' | translate }}</span>
+                </div>
+              </div>
+              <div class="menu-item"  [routerLink]="['purchase-order']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="clipboard"></ion-icon>
+                  <span>{{ 'MENU.PURCHASE_ORDERS' | translate }}</span>
+                </div>
+              </div>
+              <div class="menu-item" [routerLink]="['folder/purchase-record']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>{{ 'MENU.PURCHASE_RECORD' | translate }}</span>
+                </div>
+              </div>
+              <!-- <div class="menu-item" *ngIf="device == 'desktop'" [routerLink]="['folder/prch-order-record']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>سجل طلبات الشراء</span>
+                </div>
+              </div> -->
+            </div>
+
+            <!-- Expenses Section -->
+            <div class="menu-section">
+              <div class="section-header">
+                <ion-icon name="wallet"></ion-icon>
+                <span>{{ 'MENU.EXPENSES_SECTION' | translate }}</span>
+              </div>
+
+              <div class="menu-item" [routerLink]="['expense']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="add-circle"></ion-icon>
+                  <span>{{ 'MENU.ADD_EXPENSE' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['expense-record']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>{{ 'MENU.EXPENSE_RECORD' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['expense-categories']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="pricetags-outline"></ion-icon>
+                  <span>{{ 'MENU.EXPENSE_CATEGORIES' | translate }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inventory Section -->
+            <div class="menu-section">
+              <div class="section-header">
+                <ion-icon name="file-tray-full"></ion-icon>
+                <span>{{ 'MENU.INVENTORY_SECTION' | translate }}</span>
+              </div>
+
+              <div class="menu-item" [routerLink]="['item-stock']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="cube"></ion-icon>
+                  <span>{{ 'MENU.STOCK' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['item-analytics']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="analytics"></ion-icon>
+                  <span>{{ 'MENU.ITEM_ANALYTICS' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" *ngIf="device == 'desktop'" [routerLink]="['folder/items-report']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="swap-vertical"></ion-icon>
+                  <span>{{ 'MENU.ITEM_MOVEMENT' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" *ngIf="device == 'desktop'" [routerLink]="['folder/tswia']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="sync"></ion-icon>
+                  <span>{{ 'MENU.INVENTORY_ADJUSTMENT' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" *ngIf="device == 'desktop'" [routerLink]="['folder/tswia-record']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>{{ 'MENU.ADJUSTMENT_RECORD' | translate }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Accounts Section -->
+            <div class="menu-section">
+              <div class="section-header">
+                <ion-icon name="cash"></ion-icon>
+                <span>{{ 'MENU.ACCOUNTS_SECTION' | translate }}</span>
+              </div>
+
+              <div class="menu-item" *ngIf="device == 'desktop'" [routerLink]="['folder/sub-account2']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="people"></ion-icon>
+                  <span>{{ 'MENU.ACCOUNT_MANAGEMENT' | translate }}</span>
+                </div>
+              </div>
+
+              <!-- cash2 HIDDEN - Replaced by transactions-record -->
+              <!-- <div class="menu-item" [routerLink]="['folder/cash2']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="card"></ion-icon>
+                  <span>{{ 'MENU.VOUCHERS' | translate }}</span>
+                </div>
+              </div> -->
+
+              <div class="menu-item" [routerLink]="['folder/transactions-record']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="card"></ion-icon>
+                  <span>السندات</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/spend-record2']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>{{ 'MENU.VOUCHER_RECORD' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/statement2']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="reader"></ion-icon>
+                  <span>{{ 'MENU.ACCOUNT_STATEMENT' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/balance-sheet2']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="bar-chart"></ion-icon>
+                  <span>{{ 'MENU.BALANCES' | translate }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expenses Section - MOVED ABOVE -->
+
+            <!-- Reports Section - COMMENTED OUT FOR LATER USE -->
+            <!-- <div class="menu-section">
+              <div class="section-header">
+                <ion-icon name="bar-chart"></ion-icon>
+                <span>{{ 'MENU.REPORTS_SECTION' | translate }}</span>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/sales-report']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>{{ 'MENU.SALES_REPORT' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/purchase-report']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="document-text"></ion-icon>
+                  <span>{{ 'MENU.PURCHASE_REPORT' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/daily-report']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="calendar"></ion-icon>
+                  <span>{{ 'MENU.DAILY_REPORT' | translate }}</span>
+                </div>
+              </div>
+            </div> -->
+
+            <!-- AI Tools Section (Admin Only) - COMMENTED OUT FOR LATER USE -->
+            <!-- <div class="menu-section" *ngIf="isAdmin()">
+              <div class="section-header">
+                <ion-icon name="sparkles"></ion-icon>
+                <span>{{ 'MENU.AI_SECTION' | translate }}</span>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/ai-assistant']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="chatbubble-ellipses"></ion-icon>
+                  <span>{{ 'MENU.AI_ASSISTANT' | translate }}</span>
+                </div>
+              </div>
+            </div> -->
+
+            <!-- Settings Section -->
+            <div class="menu-section">
+              <div class="section-header">
+                <ion-icon name="cog"></ion-icon>
+                <span>{{ 'MENU.SETTINGS_SECTION' | translate }}</span>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/categories']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="grid"></ion-icon>
+                  <span>{{ 'MENU.ITEM_CATEGORIES' | translate }}</span>
+                </div>
+              </div>
+              <div class="menu-item" [routerLink]="['currency-management']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="currency-exchange"></ion-icon>
+                  <span>{{ 'MENU.CURRENCIES' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['data-verification']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="shield-checkmark"></ion-icon>
+                  <span>{{ 'MENU.DATA_VERIFICATION' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" *ngIf="isAdmin()" [routerLink]="['folder/update-management']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="rocket-outline"></ion-icon>
+                  <span>{{ 'MENU.UPDATE_MANAGEMENT' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="menu-item" [routerLink]="['folder/settings']" routerLinkActive="selected">
+                <div class="menu-item-content">
+                  <ion-icon name="sync"></ion-icon>
+                  <span>{{ 'MENU.SYNC_CONNECTION' | translate }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ion-content>
+    </ion-menu>
+
+    <!-- Main Content Area -->
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+  </ion-split-pane>
+
+  <!-- AI Chat Widget - Admin Only - COMMENTED OUT FOR LATER USE -->
+  <!-- <app-ai-chat-widget *ngIf="isAuth == true && isAdmin()"></app-ai-chat-widget> -->
+</ion-app>

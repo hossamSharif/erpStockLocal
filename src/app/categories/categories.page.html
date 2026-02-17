@@ -1,0 +1,166 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>{{ 'CATEGORIES.MANAGEMENT_TITLE' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleAddForm()">
+        <ion-icon name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">{{ 'CATEGORIES.MANAGEMENT_TITLE' | translate }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Add/Edit Form -->
+  <ion-card *ngIf="showAddForm">
+    <ion-card-header>
+      <ion-card-title>
+        {{ editingCategory ? ('CATEGORIES.EDIT_TITLE' | translate) : ('CATEGORIES.ADD_TITLE' | translate) }}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">{{ 'CATEGORIES.LABEL.CATEGORY_NAME' | translate }} *</ion-label>
+        <ion-input [(ngModel)]="newCategory.category_name" [placeholder]="'CATEGORIES.PLACEHOLDER.CATEGORY_NAME' | translate"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">{{ 'CATEGORIES.LABEL.CATEGORY_DESCRIPTION' | translate }}</ion-label>
+        <ion-textarea [(ngModel)]="newCategory.category_desc" [placeholder]="'CATEGORIES.PLACEHOLDER.CATEGORY_DESCRIPTION' | translate"></ion-textarea>
+      </ion-item>
+
+      <div class="ion-padding-top">
+        <ion-button
+          expand="block"
+          color="primary"
+          (click)="editingCategory ? updateCategory() : addCategory()"
+          [disabled]="!newCategory.category_name?.trim()">
+          {{ editingCategory ? ('CATEGORIES.BUTTON.UPDATE' | translate) : ('CATEGORIES.BUTTON.ADD' | translate) }}
+        </ion-button>
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          (click)="resetForm()">
+          {{ 'CATEGORIES.BUTTON.CANCEL' | translate }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Categories List -->
+  <div class="ion-padding">
+    <ion-card *ngFor="let category of categories" class="category-card">
+        <ion-card-content>
+          <div class="category-header">
+            <div>
+              <h3>{{ category.category_name }}</h3>
+              <p *ngIf="category.category_desc">{{ category.category_desc }}</p>
+              <ion-text color="medium">
+                <small>{{ 'CATEGORIES.LABEL.CREATED_DATE' | translate }}: {{ category.created_at | date:'short':'ar' }}</small>
+              </ion-text>
+            </div>
+
+            <div class="category-actions">
+              <ion-button
+                fill="clear"
+                size="small"
+                color="primary"
+                (click)="editCategory(category)">
+                <ion-icon name="create"></ion-icon>
+              </ion-button>
+
+              <ion-button
+                fill="clear"
+                size="small"
+                color="danger"
+                (click)="deleteCategory(category)">
+                <ion-icon name="trash"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Empty State for Items -->
+      <ion-card *ngIf="categories.length === 0">
+        <ion-card-content class="ion-text-center">
+          <ion-icon name="folder-open-outline" style="font-size: 64px; color: var(--ion-color-medium);"></ion-icon>
+          <h3>{{ 'CATEGORIES.MESSAGE.NO_CATEGORIES' | translate }}</h3>
+          <p>{{ 'CATEGORIES.MESSAGE.EMPTY_STATE' | translate }}</p>
+          <ion-button fill="outline" (click)="toggleAddForm()">
+            <ion-icon name="add" slot="start"></ion-icon>
+            {{ 'CATEGORIES.BUTTON.ADD_CATEGORY' | translate }}
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Endpoint Selection Section -->
+      <ion-card class="endpoint-category-card" *ngIf="categories.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="globe-outline" slot="start"></ion-icon>
+            {{ 'CATEGORIES.LABEL.ENDPOINT_SECTION' | translate }}
+          </ion-card-title>
+          <ion-card-subtitle>
+            {{ 'CATEGORIES.MESSAGE.ENDPOINT_DESCRIPTION' | translate }}
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-label class="column-label">{{ 'CATEGORIES.LABEL.SELECT_CATEGORY' | translate }}</ion-label>
+          <div class="category-section">
+            <ion-segment
+              [(ngModel)]="selectedEndpointCategoryId"
+              (ionChange)="setEndpointCategory($event)"
+              class="compact-segment"
+              scrollable="true">
+              <ion-segment-button
+                *ngFor="let category of categories"
+                [value]="category.id">
+                <span>{{ category.category_name }}</span>
+              </ion-segment-button>
+            </ion-segment>
+          </div>
+
+          <ion-item *ngIf="selectedEndpointCategoryId && currentEndpoint">
+            <ion-label color="success">
+              <ion-icon name="checkmark-circle" slot="start" color="success"></ion-icon>
+              <h3>{{ 'CATEGORIES.LABEL.ACTIVE_ENDPOINT' | translate }}</h3>
+              <p><strong>{{ 'CATEGORIES.LABEL.CATEGORY_LABEL' | translate }}:</strong> {{ getSelectedEndpointName() }}</p>
+              <p><strong>{{ 'CATEGORIES.LABEL.ADDRESS' | translate }}:</strong> {{ getCurrentEndpoint() }}</p>
+            </ion-label>
+          </ion-item>
+
+          <ion-item *ngIf="!selectedEndpointCategoryId">
+            <ion-label color="warning">
+              <ion-icon name="warning" slot="start" color="warning"></ion-icon>
+              <h3>{{ 'CATEGORIES.MESSAGE.NO_ENDPOINT_SELECTED' | translate }}</h3>
+              <p>{{ 'CATEGORIES.MESSAGE.DEFAULT_ENDPOINT' | translate }}</p>
+            </ion-label>
+          </ion-item>
+
+          <ion-button
+            *ngIf="selectedEndpointCategoryId"
+            fill="clear"
+            color="danger"
+            size="small"
+            (click)="clearEndpointSettings()">
+            <ion-icon name="close-circle" slot="start"></ion-icon>
+            إلغاء نقطة الاتصال المحددة
+          </ion-button>
+
+          <ion-note>
+            <p><strong>ملاحظة:</strong> تأكد من أن وصف التصنيف المحدد يحتوي على عنوان صحيح لنقطة الاتصال (مثل: https://example.com/api/)</p>
+          </ion-note>
+        </ion-card-content>
+      </ion-card>
+  </div>
+</ion-content>
